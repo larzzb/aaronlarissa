@@ -1,6 +1,7 @@
 /* Where pages, photos and dates are kept.
    On claude.ai: the page's shared database plus uploaded assets, so both people see the same diary.
    Opened as a plain file: this browser's IndexedDB. */
+const HOSTED = !(window.claude && window.claude.use);
 const Store = {
   mode: null, entries: null, stickers: [], settings: {}, note: '', _subs: [],
   on(f) { this._subs.push(f); }, _tell(what) { this._subs.forEach(f => f(what)); },
@@ -12,6 +13,7 @@ const Store = {
       if (db) return this._cloud(db, assets);
       this.note = 'Shared diary not available here, so pages are saved in this browser only.';
     }
+    else this.note = 'Pages are kept on this device only, so nobody else can see them and they don’t show up on your other devices.';
     return this._local();
   },
 

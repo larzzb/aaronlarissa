@@ -5,7 +5,7 @@ const today = () => iso(new Date());
 const parseDay = s => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; };
 const niceDate = s => { const d = parseDay(s); return d ? d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : ''; };
 const dayGap = (a, b) => Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5);
-const nameOf = who => (Store.settings.names && Store.settings.names[who]) || (who === 'her' ? 'You' : 'Boyfriend');
+const nameOf = who => (Store.settings.names && Store.settings.names[who]) || (HOSTED ? (who === 'her' ? 'Teal hair' : 'Black hair') : who === 'her' ? 'You' : 'Boyfriend');
 function toast(msg, ms = 2600) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), ms); if (t.showPopover) { try { t.hidePopover(); } catch (e) {} try { t.showPopover(); } catch (e) {} } }
 
 /* recent pages that have something to act out, newest first */

@@ -104,7 +104,11 @@ const Studio = {
   fileName() { const f = this.full(this.o); return `our-sticker-${f.who === 'both' ? 'us' : f.who}-${this.o.move}.gif`; },
   async save() {
     if (!this.gif) return;
-    if (!window.claude || !window.claude.use) { const a = document.createElement('a'); a.href = this.url; a.download = this.fileName(); a.click(); return; }
+    if (HOSTED) {
+      /* phones get the share sheet, which can save to photos or send it straight to a chat */
+      const f = new File([this.gif], this.fileName(), { type: 'image/gif' });
+      if (matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+      const a = document.createElement('a'); a.href = this.url; a.download = this.fileName(); a.click(); return; }
     try { const d = this.dl || await window.claude.use('downloads'); if (!d) throw {}; await d.save({ filename: this.fileName(), data: this.gif }); toast('Saved'); }
     catch (e) { if (e && e.code === 'declined') return; $('stuNote').textContent = e && e.code === 'rate_limited' ? 'One moment, then press Save again.' : 'Saving isn’t available here. Press and hold the picture (or right-click it) to save it.'; }
   },

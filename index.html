@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <title>Our little room</title>
 <meta name="claude:search" content="An interactive couple's journal set in an animated, dark and cute crayon-drawn bedroom. Two chibi characters live out daily moments such as movie nights, gaming, dinner and board games, and act out what gets written in the notebook. Tap them for blushes and blown kisses, tap room objects, count down to an anniversary, and fill scrapbook pages with writing, photos, stickers and drawings. They also stroll around and share little moments like tickling, telling jokes and drinking soda, and a sticker maker turns them into custom animated GIF stickers. Also: couples diary, shared scrapbook, virtual room.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#241733">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Our room">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&family=Mali:wght@500;600&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -27,7 +30,7 @@
 
 <dialog id="doing" class="card" aria-labelledby="doH"><div class="cover"><h2 id="doH">What shall we do?</h2><button type="button" class="shut" aria-label="Close">×</button></div><div class="body"><p>Pick something and watch, or write about it in the notebook and it happens by itself.</p><div id="actGrid"></div></div></dialog>
 
-<dialog id="us" class="card slim" aria-labelledby="usH"><div class="cover"><h2 id="usH">The two of us</h2><button type="button" class="shut" aria-label="Close">×</button></div><form id="usForm" class="body"><label for="herName">Your name<input id="herName" maxlength="24" autocomplete="off"></label><label for="himName">Your boyfriend’s name<input id="himName" maxlength="24" autocomplete="off"></label><button class="go">Save names</button><label class="check" for="moveAll"><input type="checkbox" id="moveAll">Always play animations, even if this device asks for less motion</label><p>Tap the mirror in the room to change outfits. Tap both of you quickly for a hug.</p></form></dialog>
+<dialog id="us" class="card slim" aria-labelledby="usH"><div class="cover"><h2 id="usH">The two of us</h2><button type="button" class="shut" aria-label="Close">×</button></div><form id="usForm" class="body"><label for="herName">Your name<input id="herName" maxlength="24" autocomplete="off"></label><label for="himName">Your boyfriend’s name<input id="himName" maxlength="24" autocomplete="off"></label><button class="go">Save names</button><label class="check" for="moveAll"><input type="checkbox" id="moveAll">Always play animations, even if this device asks for less motion</label><p>Tap the mirror in the room to change outfits. Tap both of you quickly for a hug.</p><section id="install" hidden><h3>Keep it on your phone</h3><p id="installHow"></p><button type="button" class="go" id="installGo" hidden>Add to home screen</button></section></form></dialog>
 
 <dialog id="studio" class="card" aria-labelledby="stuH"><div class="cover"><h2 id="stuH">Make a moving sticker</h2><button type="button" class="shut" aria-label="Close">×</button></div><div class="body">
   <div id="stuShow"><div id="stuStage"></div><div id="stuBar" hidden><b></b></div><button type="button" class="go" id="stuMake">Make this sticker</button><div class="row" id="stuDone" hidden><button type="button" class="go" id="stuSave">Save the GIF</button><button type="button" class="quiet" id="stuKeep">Add to notebook stickers</button><button type="button" class="quiet" id="stuAgain">Change it</button></div><p id="stuNote" role="status"></p></div>
@@ -61,6 +64,6 @@
     </section></div></div>
 </dialog>
 <input type="file" id="photoFile" accept="image/*" multiple hidden><input type="file" id="ownFile" accept="image/*" hidden>
-<script src="chibi.js"></script><script src="art.js"></script><script src="ink.js"></script><script src="moves.js"></script><script src="scenes.js"></script><script src="store.js"></script><script src="room.js"></script><script src="book.js"></script><script src="gif.js"></script><script src="studio.js"></script><script src="main.js"></script>
+<script src="chibi.js"></script><script src="art.js"></script><script src="ink.js"></script><script src="moves.js"></script><script src="scenes.js"></script><script src="store.js"></script><script src="room.js"></script><script src="book.js"></script><script src="gif.js"></script><script src="studio.js"></script><script src="main.js"></script><script src="app.js"></script>
 </body>
 </html>
