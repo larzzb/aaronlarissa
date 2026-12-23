@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Our little room</title>
+<meta name="claude:search" content="An interactive couple's journal set in an animated, dark and cute crayon-drawn bedroom. Two chibi characters live out daily moments such as movie nights, gaming, dinner and board games, and act out what gets written in the notebook. Tap them for blushes and blown kisses, tap room objects, count down to an anniversary, and fill scrapbook pages with writing, photos, stickers and drawings. They also stroll around and share little moments like tickling, telling jokes and drinking soda, and a sticker maker turns them into custom animated GIF stickers. Also: couples diary, shared scrapbook, virtual room.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&family=Mali:wght@500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="veil" role="status"><i></i><i></i><p>Drawing your room</p><span><b id="veilbar"></b></span></div>
+<svg class="sr" aria-hidden="true"><g id="bench"></g></svg>
+<main id="stage">
+  <div id="view" tabindex="-1"><svg id="world" viewBox="0 0 2800 1000" preserveAspectRatio="xMidYMax slice" role="group" aria-label="Your bedroom. Tap the two of you, or things in the room."></svg></div>
+  <header id="head"><h1 id="roomName">Our little room</h1><div id="cap"><p id="capName">Movie night</p><button type="button" id="capFrom" hidden></button></div></header>
+</main>
+<nav id="dock" aria-label="Main">
+  <button type="button" id="dockBook"><svg viewBox="-60 -44 120 88" aria-hidden="true"><path d="M-34-32H28Q36-32 36-24V32H-34Z" fill="#6d4bb0" stroke="#150c1c" stroke-width="5"/><path d="M-22-32V32" stroke="#ffd98a" stroke-width="6"/><path d="M8 18C-16 2-10-14 0-14C5-14 8-10 8-7C8-10 11-14 16-14C26-14 32 2 8 18Z" fill="#f59cc7"/></svg>Notebook</button>
+  <button type="button" id="dockDo"><svg viewBox="-60 -44 120 88" aria-hidden="true"><path d="M-44-8C-34-20 34-20 44-8C54 12 52 32 40 32C28 32 26 14 14 14H-14C-26 14-28 32-40 32C-52 32-54 12-44-8Z" fill="#5fd3c1" stroke="#150c1c" stroke-width="5"/><path d="M-26-4v14M-33 3h14" stroke="#150c1c" stroke-width="5"/><circle cx="24" cy="-2" r="5"/><circle cx="34" cy="6" r="5"/></svg>Activities</button>
+  <button type="button" id="dockStick"><svg viewBox="-60 -44 120 88" aria-hidden="true"><path d="M-36-24Q-36-34-26-34H26Q36-34 36-24V12L14 34H-26Q-36 34-36 24Z" fill="#c9b0ec" stroke="#150c1c" stroke-width="5" stroke-linejoin="round"/><path d="M36 12H22Q14 12 14 20V34Z" fill="#f59cc7" stroke="#150c1c" stroke-width="5" stroke-linejoin="round"/><circle cx="-14" cy="-8" r="5"/><circle cx="12" cy="-8" r="5"/><path d="M-10 6Q-1 15 8 6" fill="none" stroke="#150c1c" stroke-width="5" stroke-linecap="round"/></svg>Stickers</button>
+  <button type="button" id="dockWrite"><svg viewBox="-60 -44 120 88" aria-hidden="true"><path d="M-26 34L-20 12L20-34L36-20L-4 28Z" fill="#fff0c4" stroke="#150c1c" stroke-width="5" stroke-linejoin="round"/><path d="M-26 34L-20 12L-4 28Z" fill="#150c1c"/></svg>Write</button>
+  <button type="button" id="dockDates"><svg viewBox="-60 -44 120 88" aria-hidden="true"><rect x="-36" y="-30" width="72" height="64" rx="8" fill="#f6ecfa" stroke="#150c1c" stroke-width="5"/><path d="M-36-14H36V-22Q36-30 28-30H-28Q-36-30-36-22Z" fill="#d9508f" stroke="#150c1c" stroke-width="5"/><path d="M0 26C-20 12-14-4-5-4C-2-4 0-1 0 1C0-1 2-4 5-4C14-4 20 12 0 26Z" fill="#d9508f"/></svg>Dates</button>
+  <button type="button" id="dockUs"><svg viewBox="-60 -44 120 88" aria-hidden="true"><path d="M-14 26C-54-2-44-30-26-30C-18-30-14-24-14-20C-14-24-10-30-2-30C16-30 26-2-14 26Z" fill="#c9b0ec" stroke="#150c1c" stroke-width="5"/><path d="M18 36C-10 16-3-4 9-4C15-4 18 0 18 3C18 0 21-4 27-4C39-4 46 16 18 36Z" fill="#f59cc7" stroke="#150c1c" stroke-width="5"/></svg>Us</button>
+</nav>
+<div id="toast" role="status" popover="manual"></div><div id="live" class="sr" aria-live="polite"></div>
+
+<dialog id="doing" class="card" aria-labelledby="doH"><div class="cover"><h2 id="doH">What shall we do?</h2><button type="button" class="shut" aria-label="Close">×</button></div><div class="body"><p>Pick something and watch, or write about it in the notebook and it happens by itself.</p><div id="actGrid"></div></div></dialog>
+
+<dialog id="us" class="card slim" aria-labelledby="usH"><div class="cover"><h2 id="usH">The two of us</h2><button type="button" class="shut" aria-label="Close">×</button></div><form id="usForm" class="body"><label for="herName">Your name<input id="herName" maxlength="24" autocomplete="off"></label><label for="himName">Your boyfriend’s name<input id="himName" maxlength="24" autocomplete="off"></label><button class="go">Save names</button><label class="check" for="moveAll"><input type="checkbox" id="moveAll">Always play animations, even if this device asks for less motion</label><p>Tap the mirror in the room to change outfits. Tap both of you quickly for a hug.</p></form></dialog>
+
+<dialog id="studio" class="card" aria-labelledby="stuH"><div class="cover"><h2 id="stuH">Make a moving sticker</h2><button type="button" class="shut" aria-label="Close">×</button></div><div class="body">
+  <div id="stuShow"><div id="stuStage"></div><div id="stuBar" hidden><b></b></div><button type="button" class="go" id="stuMake">Make this sticker</button><div class="row" id="stuDone" hidden><button type="button" class="go" id="stuSave">Save the GIF</button><button type="button" class="quiet" id="stuKeep">Add to notebook stickers</button><button type="button" class="quiet" id="stuAgain">Change it</button></div><p id="stuNote" role="status"></p></div>
+  <div id="stuOpts"><fieldset><legend>Who is in it</legend><div class="chips" id="stuWho"></div></fieldset><fieldset><legend>What is happening</legend><div class="chips" id="stuMove"></div></fieldset>
+  <label for="stuText">Words on it<input id="stuText" maxlength="22" autocomplete="off" placeholder="Leave empty for no words"></label><fieldset><legend>Colour of the words</legend><div class="chips dots" id="stuInk"></div></fieldset>
+  <fieldset><legend>Outfits</legend><div class="chips" id="stuFit"></div></fieldset><fieldset><legend>Background</legend><div class="chips" id="stuBack"></div></fieldset></div></div></dialog>
+
+<dialog id="dates" class="card" aria-labelledby="daH"><div class="cover"><h2 id="daH">Our dates</h2><button type="button" class="shut" aria-label="Close">×</button></div><div class="body">
+  <section id="anniv"><div id="annivSet"><h3 id="annivAsk">When did you two get together?</h3><form id="annivForm"><label for="annivDate">Anniversary<input type="date" id="annivDate"></label><button class="go">Start the countdown</button></form></div>
+  <div id="annivShow" hidden><h3 id="annivHead"></h3><div id="clock"></div><p id="since"></p><button type="button" id="annivEdit">Change the date</button></div></section>
+  <div class="two"><section><h3>Coming up</h3><ul id="dateList"></ul><form id="dateForm"><label for="dLabel">Something to look forward to<input id="dLabel" maxlength="60" placeholder="Birthday, trip, concert" autocomplete="off"></label><label for="dDate">Date<input type="date" id="dDate"></label><label class="check" for="dYear"><input type="checkbox" id="dYear">Repeats every year</label><button class="go">Add date</button></form></section>
+  <section><div class="mhead"><button type="button" class="round" id="mPrev" aria-label="Previous month">‹</button><h3 id="monthName"></h3><button type="button" class="round" id="mNext" aria-label="Next month">›</button></div><div id="month"></div><p><small>Pink days are special dates. Purple days have a notebook page: tap to open it.</small></p></section></div>
+</div></dialog>
+
+<dialog id="book" aria-labelledby="bookTitle"><div class="cover"><div><button type="button" class="round" id="toList" aria-label="Back to all pages">‹</button><h2 id="bookTitle">Our notebook</h2></div><div><span id="saveState" role="status"></span><button type="button" class="shut" id="bookClose" aria-label="Close the notebook">×</button></div></div>
+  <div class="in" id="listView"><p id="storeNote"></p><p id="loading">Opening your notebook…</p>
+    <div id="findBar" hidden><label for="search">Find a page<input id="search" type="search" placeholder="A word, a month, movie night" autocomplete="off"></label><button type="button" class="go" id="newPage">New page</button></div>
+    <p id="none" hidden>No pages match that. Try another word.</p><ul id="pages"></ul>
+    <div id="empty" hidden><svg viewBox="-150 -70 300 130" aria-hidden="true"><path d="M-6-40C-50-60-110-58-140-48V44C-110 34-50 34-6 52Z M6-40C50-60 110-58 140-48V44C110 34 50 34 6 52Z" fill="#f3dff0" stroke="#150c1c" stroke-width="5" stroke-linejoin="round"/><path d="M-120-22Q-70-34-24-22M-120-2Q-70-14-24-2" fill="none" stroke="#b79ae8" stroke-width="5" stroke-linecap="round"/><path d="M72 24C36 0 44-26 60-26C68-26 72-20 72-16C72-20 76-26 84-26C100-26 108 0 72 24Z" fill="#ef6da8" stroke="#150c1c" stroke-width="5"/></svg><h3>Your story starts here</h3><p>Write about a day, stick in photos, and draw all over it. Mention a movie night or a board game and your chibis will act it out.</p><button type="button" class="go" id="firstPage">Write the first page</button></div>
+  </div>
+  <div class="in" id="pageView" hidden><div id="spread">
+    <section id="words"><label for="eDate">Day<input type="date" id="eDate"></label><label for="eTitle">Title<input id="eTitle" maxlength="90" autocomplete="off"></label><label for="eText">What happened<textarea id="eText" maxlength="20000"></textarea></label><div id="acts" aria-live="polite"></div>
+      <div class="row"><button type="button" class="go" id="eDone">Save and act it out</button><button type="button" class="quiet" id="eDelete">Delete page</button></div>
+      <div id="sure" hidden><p>Delete this page and its photos? This can’t be undone.</p><button type="button" class="quiet" id="sureNo">Keep it</button><button type="button" class="go" id="sureYes">Delete</button></div></section>
+    <section id="art" aria-label="Scrapbook page">
+      <div class="bar"><button type="button" class="tb" id="photoBtn">Add photos</button><button type="button" class="tb" id="stickBtn" aria-expanded="false" aria-controls="stickers">Stickers</button><button type="button" class="tb" id="undo">Undo</button><button type="button" class="tb" id="redo">Redo</button><span id="papers"></span></div>
+      <div id="stickers" hidden><div id="tray"></div><div class="row" style="margin:10px 0"><button type="button" class="quiet" id="ownBtn">Add your own sticker</button><small>PNGs with a clear background look best.</small></div><div id="own"></div></div>
+      <div class="bar" id="tools"><button type="button" class="tb" data-tool="move">Move</button><button type="button" class="tb" data-tool="draw">Draw</button><button type="button" class="tb" data-tool="erase">Erase</button><span id="pens"></span><label class="pw" for="penSize">Size<input type="range" id="penSize" min="3" max="44" value="9"></label></div>
+      <div id="scrap" class="paper-night" data-tool="move"><div id="items"></div><canvas id="ink" width="1000" height="1250" aria-label="Drawing layer"></canvas><p id="hint">Paste a photo, drop one here, or add stickers and doodles</p></div>
+      <div class="bar" id="itemBar" style="margin:12px 0 0" hidden><button type="button" class="tb" data-do="small">Smaller</button><button type="button" class="tb" data-do="big">Bigger</button><button type="button" class="tb" data-do="turn">Turn</button><button type="button" class="tb" data-do="front">To front</button><button type="button" class="tb" data-do="remove">Remove</button></div>
+    </section></div></div>
+</dialog>
+<input type="file" id="photoFile" accept="image/*" multiple hidden><input type="file" id="ownFile" accept="image/*" hidden>
+<script src="chibi.js"></script><script src="art.js"></script><script src="ink.js"></script><script src="moves.js"></script><script src="scenes.js"></script><script src="store.js"></script><script src="room.js"></script><script src="book.js"></script><script src="gif.js"></script><script src="studio.js"></script><script src="main.js"></script>
+</body>
+</html>
