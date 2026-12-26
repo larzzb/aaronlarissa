@@ -38,7 +38,7 @@ const Ink = {
       const db = await Promise.race([new Promise((ok, no) => { const r = indexedDB.open('our-room-ink', 1); r.onupgradeneeded = () => r.result.createObjectStore('p'); r.onsuccess = () => ok(r.result); r.onerror = no; r.onblocked = no; }), new Promise((_, no) => setTimeout(no, 5000))]);
       const st = db.transaction('p').objectStore('p'), get = m => new Promise((ok, no) => { const r = st[m](); r.onsuccess = () => ok(r.result); r.onerror = no; });
       const [keys, vals] = await Promise.all([get('getAllKeys'), get('getAll')]);
-      if (keys.length > 1600) db.transaction('p', 'readwrite').objectStore('p').clear(); else keys.forEach((x, i) => this.kept.set(x, vals[i])); this.db = db;
+      if (keys.length > 3200) db.transaction('p', 'readwrite').objectStore('p').clear(); else keys.forEach((x, i) => this.kept.set(x, vals[i])); this.db = db;
     } catch (e) {}
   },
   _picture(key, body, b, k, clips) {
@@ -57,21 +57,25 @@ const Ink = {
     this.pics.set(key, job); return job;
   },
   /* paints every still piece under root; boost is the extra size it is shown at */
-  async tree(root, boost = 1, tick) {
+  async tree(root, boost = 1, tick, pace = {}) {
     if (this.broken) return;
     const svg = root.ownerSVGElement || root, runs = []; svg.classList.add('baking'); this._runs(root, runs);
-    const clips = [...svg.querySelectorAll('clipPath')].map(c => c.outerHTML).join('');
+    /* only what this drawing really uses, so the kept picture stays good wherever it is shown */
+    const pool = new Map(); svg.querySelectorAll('clipPath,.inkdef').forEach(c => pool.set(c.id, c.outerHTML)); const clipsFor = b => [...pool].filter(([id]) => b.includes(`#${id})`)).map(x => x[1]).join('');
     const jobs = runs.map(g => { const r = g.getBBox(); return { g, big: g.closest('.chibi') ? 1.3 : 1, b: { x: Math.floor(r.x - 9), y: Math.floor(r.y - 9), width: Math.ceil(r.width + 18), height: Math.ceil(r.height + 18) }, body: g.innerHTML, real: r.width + r.height > 0 }; });
     svg.classList.remove('baking'); let n = 0;
     const later = root.id === 'world' ? jobs.filter(j => { const o = j.g.closest('.o0,.o1,.o2'), who = j.g.closest('.chibi'); return who && ((o && !o.classList.contains('o' + who.dataset.o)) || j.g.closest('.e:not(.open,.happy,.shut),.m:not(.smile,.open)')); }) : [];
     for (const j of later) jobs.splice(jobs.indexOf(j), 1); const first = jobs.length || 1;
     if (!this.kept) await this.recall();
-    const work = async () => {
-      for (let j; (j = jobs.shift());) {
+    const work = async i => {
+      for (let j; jobs.length;) {
+        /* getting other places ready in the background: one piece at a time, only while nobody is busy */
+        if (pace.slow) { if (i) { await new Promise(r => setTimeout(r, 200)); continue; } await this.quiet(); }
+        if (!(j = jobs.shift())) break;
         if (j.real) {
           const area = j.b.width * j.b.height, k = Math.min(this.scale * boost * j.big, area > 9e5 ? 1.25 : 9);
           try {
-            const url = await this._picture(j.body + k, j.body, j.b, k, j.body.includes('url(#') ? clips : ''), im = document.createElementNS('http://www.w3.org/2000/svg', 'image');
+            const url = await this._picture(j.body + k, j.body, j.b, k, clipsFor(j.body)), im = document.createElementNS('http://www.w3.org/2000/svg', 'image');
             for (const a in j.b) im.setAttribute(a, j.b[a]); im.setAttribute('href', url); im.setAttribute('preserveAspectRatio', 'none');
             const probe = new Image(); probe.src = url; if (probe.decode) await probe.decode().catch(() => {});
             j.g.replaceChildren(im);
@@ -80,8 +84,8 @@ const Ink = {
         n++; if (tick) { try { tick(n / first); } catch (e) {} }
       }
     };
-    await Promise.all([1, 2, 3, 4, 5, 6].map(work));
-    if (later.length) this.rest = async () => { for (const j of later) { await this.quiet(); jobs.push(j); await work(); } };
+    await Promise.all([0, 1, 2, 3, 4, 5].map(work));
+    if (later.length) this.rest = async () => { for (const j of later) { await this.quiet(); jobs.push(j); await work(0); } };
   },
   /* props come and go as text: the painted version when it exists, the plain one until then */
   html(s) { if (!s) return ''; const d = this.done.get(s); if (typeof d === 'string') return d; this.prep(s); return s; },

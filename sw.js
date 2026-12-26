@@ -1,7 +1,7 @@
 /* Keeps a copy of the app on the device. The newest version is used whenever there is internet,
    and the kept copy when there isn't. Notebook pages are never touched here. */
-const KEEP = 'our-room-app-1';
-const FILES = ['./', 'style.css', 'chibi.js', 'art.js', 'ink.js', 'moves.js', 'scenes.js', 'store.js', 'room.js', 'book.js', 'gif.js', 'studio.js', 'main.js', 'app.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
+const KEEP = 'our-room-app-4';
+const FILES = ['./', 'style.css', 'looks.js', 'chibi.js', 'art.js', 'ink.js', 'moves.js', 'food.js', 'scenes.js', 'store.js', 'room.js', 'places.js', 'talk.js', 'play.js', 'hisroom.js', 'shops.js', 'stream.js', 'book.js', 'gif.js', 'studio.js', 'main.js', 'app.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 const FONTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', e => e.waitUntil(caches.open(KEEP).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'no-cache' })))).then(() => self.skipWaiting())));

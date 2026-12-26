@@ -17,7 +17,10 @@
 <main id="stage">
   <div id="view" tabindex="-1"><svg id="world" viewBox="0 0 2800 1000" preserveAspectRatio="xMidYMax slice" role="group" aria-label="Your bedroom. Tap the two of you, or things in the room."></svg></div>
   <header id="head"><h1 id="roomName">Our little room</h1><div id="cap"><p id="capName">Movie night</p><button type="button" id="capFrom" hidden></button></div></header>
+  <div id="placeBar"></div><div id="say-him" class="say him" aria-hidden="true"></div><div id="say-her" class="say her" aria-hidden="true"></div><div id="flash" aria-hidden="true"></div>
 </main>
+<section id="panel" aria-label="Doing something together" hidden></section>
+<div id="hop" hidden role="status"><i></i><i></i><p id="hopName"></p><span><b id="hopBar"></b></span></div>
 <nav id="dock" aria-label="Main">
   <button type="button" id="dockBook"><svg viewBox="-60 -44 120 88" aria-hidden="true"><path d="M-34-32H28Q36-32 36-24V32H-34Z" fill="#6d4bb0" stroke="#150c1c" stroke-width="5"/><path d="M-22-32V32" stroke="#ffd98a" stroke-width="6"/><path d="M8 18C-16 2-10-14 0-14C5-14 8-10 8-7C8-10 11-14 16-14C26-14 32 2 8 18Z" fill="#f59cc7"/></svg>Notebook</button>
   <button type="button" id="dockDo"><svg viewBox="-60 -44 120 88" aria-hidden="true"><path d="M-44-8C-34-20 34-20 44-8C54 12 52 32 40 32C28 32 26 14 14 14H-14C-26 14-28 32-40 32C-52 32-54 12-44-8Z" fill="#5fd3c1" stroke="#150c1c" stroke-width="5"/><path d="M-26-4v14M-33 3h14" stroke="#150c1c" stroke-width="5"/><circle cx="24" cy="-2" r="5"/><circle cx="34" cy="6" r="5"/></svg>Activities</button>
@@ -30,7 +33,13 @@
 
 <dialog id="doing" class="card" aria-labelledby="doH"><div class="cover"><h2 id="doH">What shall we do?</h2><button type="button" class="shut" aria-label="Close">×</button></div><div class="body"><p>Pick something and watch, or write about it in the notebook and it happens by itself.</p><div id="actGrid"></div></div></dialog>
 
-<dialog id="us" class="card slim" aria-labelledby="usH"><div class="cover"><h2 id="usH">The two of us</h2><button type="button" class="shut" aria-label="Close">×</button></div><form id="usForm" class="body"><label for="herName">Your name<input id="herName" maxlength="24" autocomplete="off"></label><label for="himName">Your boyfriend’s name<input id="himName" maxlength="24" autocomplete="off"></label><button class="go">Save names</button><label class="check" for="moveAll"><input type="checkbox" id="moveAll">Always play animations, even if this device asks for less motion</label><p>Tap the mirror in the room to change outfits. Tap both of you quickly for a hug.</p><section id="install" hidden><h3>Keep it on your phone</h3><p id="installHow"></p><button type="button" class="go" id="installGo" hidden>Add to home screen</button></section></form></dialog>
+<dialog id="us" class="card slim" aria-labelledby="usH"><div class="cover"><h2 id="usH">The two of us</h2><button type="button" class="shut" aria-label="Close">×</button></div><form id="usForm" class="body"><label for="herName">Your name<input id="herName" maxlength="24" autocomplete="off"></label><label for="himName">Your boyfriend’s name<input id="himName" maxlength="24" autocomplete="off"></label><button class="go">Save names</button><label class="check" for="moveAll"><input type="checkbox" id="moveAll">Always play animations, even if this device asks for less motion</label><p>Tap Dress up, or the mirror in the bedroom, to change clothes and hair. Tap both of you quickly for a hug.</p><section id="install" hidden><h3>Keep it on your phone</h3><p id="installHow"></p><button type="button" class="go" id="installGo" hidden>Add to home screen</button></section></form></dialog>
+
+<dialog id="places" class="card slim" aria-labelledby="plH"><div class="cover"><h2 id="plH">Where shall we go?</h2><button type="button" class="shut" aria-label="Close">×</button></div><div class="body"><div id="placeGrid"></div></div></dialog>
+
+<dialog id="wear" class="card" aria-labelledby="weH"><div class="cover"><h2 id="weH">Dress up</h2><button type="button" class="go shut wide" aria-label="Done">Done</button></div><div class="body">
+  <div id="wearSide"><div class="chips" id="wearWho"></div><div id="wearShow"></div><div class="chips" id="wearSets"><button type="button" data-set="usual">Usual</button><button type="button" data-set="metal">Metal</button><button type="button" data-set="y2k">Y2K</button><button type="button" data-set="bed">Pyjamas</button><button type="button" data-set="smart">Fancy</button><button type="button" data-set="match">Match</button><button type="button" data-set="any">Surprise</button></div></div>
+  <div id="wearPick"><div class="chips" id="wearTabs"></div><div id="wearGrid"></div></div></div></dialog>
 
 <dialog id="studio" class="card" aria-labelledby="stuH"><div class="cover"><h2 id="stuH">Make a moving sticker</h2><button type="button" class="shut" aria-label="Close">×</button></div><div class="body">
   <div id="stuShow"><div id="stuStage"></div><div id="stuBar" hidden><b></b></div><button type="button" class="go" id="stuMake">Make this sticker</button><div class="row" id="stuDone" hidden><button type="button" class="go" id="stuSave">Save the GIF</button><button type="button" class="quiet" id="stuKeep">Add to notebook stickers</button><button type="button" class="quiet" id="stuAgain">Change it</button></div><p id="stuNote" role="status"></p></div>
@@ -64,6 +73,6 @@
     </section></div></div>
 </dialog>
 <input type="file" id="photoFile" accept="image/*" multiple hidden><input type="file" id="ownFile" accept="image/*" hidden>
-<script src="chibi.js"></script><script src="art.js"></script><script src="ink.js"></script><script src="moves.js"></script><script src="scenes.js"></script><script src="store.js"></script><script src="room.js"></script><script src="book.js"></script><script src="gif.js"></script><script src="studio.js"></script><script src="main.js"></script><script src="app.js"></script>
+<script src="looks.js"></script><script src="chibi.js"></script><script src="art.js"></script><script src="ink.js"></script><script src="moves.js"></script><script src="food.js"></script><script src="scenes.js"></script><script src="store.js"></script><script src="room.js"></script><script src="places.js"></script><script src="talk.js"></script><script src="play.js"></script><script src="hisroom.js"></script><script src="shops.js"></script><script src="stream.js"></script><script src="book.js"></script><script src="gif.js"></script><script src="studio.js"></script><script src="main.js"></script><script src="app.js"></script>
 </body>
 </html>

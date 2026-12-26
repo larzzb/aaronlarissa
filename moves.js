@@ -20,6 +20,7 @@ function bitArt(kind, o = {}) {
     case 'brr': return `<path d="M-6-26l12 10l-12 10l12 10l-12 10l12 10" fill="none" stroke="#d6f1fb" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
     case 'paper': return `<path d="M-14-6L-4-16L10-12L17 2L8 15L-9 14L-17 4Z" fill="#f7eef4" ${O3}/><path d="M-6-8l8 8l-6 8M4-6l6 8" fill="none" stroke="#b9a9bd" stroke-width="2.500"/>`;
     case 'bat': return figurine();
+    case 'art': return o.art || '';
     case 'confetti': return `<rect x="-11" y="-7" width="22" height="14" rx="3" fill="${o.c || pick(['#ef6da8', '#5fd3c1', '#ffd36b', '#8c68cb', '#6f8fe0'])}"/>`;
     case 'burp': return `<path d="M-64 2C-70-34-38-46-22-36C-10-52 24-50 32-36C58-44 72-18 62 0C72 24 44 36 28 28C14 40-14 38-26 28C-44 36-64 24-64 2Z" fill="#d8efc0" ${O}/>${word('BURP!', '#5d8a3a', 1.05)}`;
     case 'ha': return word('HA', o.c || pick(['#d9508f', '#7d57b8', '#2c9c8c']), 1.2);

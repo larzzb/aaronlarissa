@@ -5,7 +5,7 @@ const today = () => iso(new Date());
 const parseDay = s => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; };
 const niceDate = s => { const d = parseDay(s); return d ? d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : ''; };
 const dayGap = (a, b) => Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5);
-const nameOf = who => (Store.settings.names && Store.settings.names[who]) || (HOSTED ? (who === 'her' ? 'Teal hair' : 'Black hair') : who === 'her' ? 'You' : 'Boyfriend');
+const nameOf = who => (Store.settings.names && Store.settings.names[who]) || (HOSTED ? (who === 'her' ? 'Her' : 'Him') : who === 'her' ? 'You' : 'Boyfriend');
 function toast(msg, ms = 2600) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), ms); if (t.showPopover) { try { t.hidePopover(); } catch (e) {} try { t.showPopover(); } catch (e) {} } }
 
 /* recent pages that have something to act out, newest first */
@@ -48,8 +48,8 @@ function wire() {
   $('dockStick').onclick = () => Studio.open();
   $('dockDo').onclick = () => $('doing').showModal();
   $('dockUs').onclick = () => { const n = Store.settings.names || {}; $('herName').value = n.her || ''; $('himName').value = n.him || ''; $('us').showModal(); };
-  $('actGrid').innerHTML = Object.entries(SCENES).filter(x => !x[1].roam).map(([k, s]) => `<button type="button" data-act="${k}">${s.name}</button>`).join('');
-  $('actGrid').onclick = e => { const b = e.target.closest('[data-act]'); if (b) { $('doing').close(); Room.queue = []; Room.play(b.dataset.act, null, 60); } };
+  $('actGrid').innerHTML = Object.entries(SCENES).filter(x => !x[1].roam && !x[1].hidden).map(([k, s]) => `<button type="button" data-act="${k}">${s.name}</button>`).join('');
+  $('actGrid').onclick = e => { const b = e.target.closest('[data-act]'); if (b) { $('doing').close(); Room.queue = []; const a = b.dataset.act; if (a === 'cook') Cook.open(); else if (a === 'mcd') Order.open(); else if (a === 'sweets') Order.open('dessert'); else if (a === 'scent') Scent.open(); else if (a === 'stream') Stream.open(); else if (a === 'tryon') TryOn.open(); else if (a === 'feed' && Room.can('feed')) Feed.open(); else Room.play(a, null, 60); } };
   $('capFrom').onclick = () => { if (Room.source) Book.open(Room.source); };
   document.querySelectorAll('dialog .shut').forEach(b => b.onclick = () => b.closest('dialog').close());
   document.querySelectorAll('dialog.card').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
@@ -66,22 +66,22 @@ function wire() {
 }
 
 function start(saved) {
-  try { Room.outfit = +localStorage.getItem('room-outfit') || 0; } catch (e) {}
-  Room.build(); Book.build(); Studio.build(); wire();
+  Room.build(); Book.build(); Studio.build(); wire(); wirePlaces();
   const now = new Date(); $('calM').textContent = now.toLocaleDateString(undefined, { month: 'short' }).toUpperCase(); $('calD').textContent = now.getDate();
   Room.play('movie', null, 14);
   /* the page opens like a little theatre once the crayon version is ready, or after a few seconds regardless */
   const lift = () => { if (lift.up) return; lift.up = 1; $('veil').classList.add('gone'); setTimeout(() => $('veil').remove(), 1700); if (calm.matches) toast('This device asks for less motion. You can switch animations on under Us.', 6000); };
-  Room.inked.then(lift, lift); setTimeout(lift, 7000); Room.inked.then(async () => { if (Ink.rest) await Ink.rest(); await Room.warm(); });
+  Room.inked.then(lift, lift); setTimeout(lift, 7000); Room.inked.then(async () => { if (Ink.rest) await Ink.rest(); await Room.warm(); for (const id of ['his', 'stream', 'mall', 'kitchen', 'mcd', 'living', 'dessert', 'cotton', 'scent']) await Room.prep(id, true); }).catch(e => console.warn('getting ready', e));
   let greeted = false;
   Store.on(what => {
     if (what === 'entries' || what === 'note') { Book.list(); if (Room.scene) Room.caption(); }
     if (what === 'stickers') Book.ownTray();
-    if (what === 'settings') { for (const w of ['her', 'him']) $(w).setAttribute('aria-label', nameOf(w)); const n = Store.settings.names || {}; $('roomName').textContent = n.her && n.him ? `${n.her} & ${n.him}` : 'Our little room'; }
+    if (what === 'settings') { placeBar(); dressShelf(); if (Store.settings.looks && !$('wear').open) for (const w of ['her', 'him']) { const l = Looks.clean(w, Store.settings.looks[w]); if (!Looks.same(l, Looks.now[w])) { Looks.now[w] = l; Looks.keep(); Room.redress(w); } }
+      for (const w of ['her', 'him']) $(w).setAttribute('aria-label', nameOf(w)); const n = Store.settings.names || {}; $('roomName').textContent = n.her && n.him ? `${n.her} & ${n.him}` : 'Our little room'; }
     if (what !== 'note' && $('dates').open) renderDates();
     const a = parseDay(Store.settings.anniv);
     if (a && dayGap(new Date(), nextTime(a, true)) === 0 && !start.party) { start.party = greeted = true; Room.play('party', null, 40); toast('Happy anniversary, you two!', 5000); }
-    if (what === 'entries' && !greeted && Store.entries) { greeted = true; const m = memories()[0]; if (m && !$('book').open) Room.play(m.id, m.source); }
+    if (what === 'entries' && !greeted && Store.entries) { greeted = true; const m = memories()[0]; if (m && !$('book').open && !Panel.on && !Room.moving && Room.can(m.id)) Room.play(m.id, m.source); }
   });
   Store.init();
   const h = window.claude && window.claude.hot;

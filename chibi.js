@@ -3,10 +3,7 @@
    .o0/.o1/.o2 are the three outfits, .e eyes, .m mouths, .gz the pupils that glance around. */
 const thin = (d, c, w = 2, o = 1) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${o}"/>`;
 const fits = f => [0, 1, 2].map(o => `<g class="o${o}">${f(o)}</g>`).join('');
-const wear = who => who === 'her'
-  ? { top: ['url(#pStripe)', 'url(#pMoonP)', '#2b2530'], leg: ['#4d4556', '#9a7fc2', '#2b2530'], fold: ['#6d6378', '#c0a9de', '#4b4252'], sleeve: ['long', 'long', 'none'] }
-  : { top: ['#2b2730', 'url(#pStarP)', '#2a262f'], leg: ['#4b4751', '#45888a', '#2d2932'], fold: ['#6f6a77', '#7bb8b5', '#4e4857'], sleeve: ['short', 'long', 'long'] };
-function faceArt(who) {
+function faceArt(who, look) {
   const her = who === 'her', lip = her ? '#b8475f' : '#a35a55';
   const lash = (x, s) => her
     ? thin(`M${x - 14}-46Q${x}-57 ${x + 14}-46`, INK, 4) + thin(`M${x + s * 14}-46l${s * 6}-3M${x + s * 11}-50l${s * 5}-5M${x + s * 6}-52l${s * 3}-6M${x + s * 12}-32l${s * 4} 3M${x + s * 7}-29l${s * 2} 4`, INK, 2.4)
@@ -22,8 +19,8 @@ function faceArt(who) {
   <g class="e wink">${eye(-28, -1)}${arc(28, 1, 1)}</g><g class="e love">${[-28, 28].map(x => `<g transform="translate(${x} -40) scale(.4)"><path d="${heartPath}" fill="#e2578c" stroke="${INK}" stroke-width="5"/></g>`).join('')}</g>
   ${her ? thin('M-40-64Q-28-69-18-65M18-65Q28-69 40-64', '#4a3a40', 2.6, .8) : thin('M-42-61Q-28-68-16-61M16-61Q28-68 42-61', '#2a1d25', 5.5)}
   ${thin('M-3-26Q0-23 3-26', '#9b5a48', 2.4)}
-  ${her ? thin('M-3.5-24.5a3.6 3.6 0 0 0 7 0', '#f4f1f6', 2.2) + `<circle cx="7" cy="-28" r="1.6" fill="#fff"/><g fill="none" stroke="#2a1d25" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"><path d="M-50-55Q-47-60-28-60Q-9-60-8-52Q-7-23-28-22Q-47-22-50-55Z"/><path d="M50-55Q47-60 28-60Q9-60 8-52Q7-23 28-22Q47-22 50-55Z"/><path d="M-8-48Q0-53 8-48M-50-54l-8-2M50-54l8-2"/></g>${thin('M-42-52l-3 8M18-54l-3 6', '#fff', 2.4, .7)}`
-      : `<g data-p="nosestar" style="display:none"><g transform="translate(2 -27) scale(.22)"><path d="${starPath}" fill="#d3ea8c" ${O}/></g></g>`}
+  ${her ? thin('M-3.5-24.5a3.6 3.6 0 0 0 7 0', '#f4f1f6', 2.2) + `<circle cx="7" cy="-28" r="1.6" fill="#fff"/>`
+      : `<g data-p="nosestar" style="display:none"><g transform="translate(2 -27) scale(.22)"><path d="${starPath}" fill="#d3ea8c" ${O}/></g></g>`}${look.specs ? SPECS[look.specs].d() : ''}
   <g class="m smile">${thin('M-6-13Q0-8 6-13', lip, her ? 4.4 : 3.4)}</g>
   <g class="m open"><path d="M-8-15H8Q7-3 0-3Q-7-3-8-15Z" fill="#7a2f40" stroke="${lip}" stroke-width="3" stroke-linejoin="round"/><ellipse cy="-6" rx="4" ry="2.4" fill="#eb95a4"/></g>
   <g class="m big"><ellipse cy="-9" rx="10" ry="8.5" fill="#7a2f40" stroke="${lip}" stroke-width="3"/><ellipse cy="-4.500" rx="6" ry="3" fill="#eb95a4"/></g>
@@ -33,59 +30,80 @@ function faceArt(who) {
   <g class="m chew">${thin('M-6-11q3 4 6 0t6 0', lip, 3.4)}</g></g>`;
 }
 
-function hairBack(who) {
-  if (who === 'him') return `<path d="M-66-34C-78-116-34-116 0-116C38-116 78-114 66-34L58-16H-58Z" fill="#2b2230" ${O}/>`;
-  return `<path d="M0-114C-60-118-82-82-80-36C-78 6-88 44-92 90L-80 82L-75 99L-63 86L-56 103L-45 88L-37 100L-28 56H28L37 100L45 88L56 103L63 86L75 99L80 82L92 90C88 44 78 6 80-36C82-82 60-118 0-114Z" fill="url(#gHair)" ${O}/>`
-    + [-1, 1].map(s => thin(`M${s * 70}-10Q${s * 74} 34 ${s * 80} 78M${s * 62} 6Q${s * 66} 48 ${s * 64} 82M${s * 50} 14Q${s * 54} 50 ${s * 50} 86M${s * 40} 22Q${s * 42} 56 ${s * 38} 90`, '#235f5e', 2, .75) + thin(`M${s * 74} 10Q${s * 78} 40 ${s * 83} 66M${s * 57} 20Q${s * 60} 46 ${s * 58} 66`, '#9ad6c8', 2.4, .6)).join('');
+function hairBack(who, h) {
+  if (who === 'him') return `<path d="M-66-34C-78-116-34-116 0-116C38-116 78-114 66-34L58-16H-58Z" fill="${h.fill}" ${O}/>`;
+  return `<path d="M0-114C-60-118-82-82-80-36C-78 6-88 44-92 90L-80 82L-75 99L-63 86L-56 103L-45 88L-37 100L-28 56H28L37 100L45 88L56 103L63 86L75 99L80 82L92 90C88 44 78 6 80-36C82-82 60-118 0-114Z" fill="${h.fill}" ${O}/>`
+    + [-1, 1].map(s => thin(`M${s * 70}-10Q${s * 74} 34 ${s * 80} 78M${s * 62} 6Q${s * 66} 48 ${s * 64} 82M${s * 50} 14Q${s * 54} 50 ${s * 50} 86M${s * 40} 22Q${s * 42} 56 ${s * 38} 90`, h.dark, 2, .75) + thin(`M${s * 74} 10Q${s * 78} 40 ${s * 83} 66M${s * 57} 20Q${s * 60} 46 ${s * 58} 66`, h.light, 2.4, .6)).join('');
 }
-function hairFront(who) {
-  if (who === 'him') return `<path d="M-67-32C-84-118-34-124 0-122C42-124 82-116 67-32L60-52L52-38L45-62L34-48L25-70L12-52L2-72L-10-52L-22-70L-32-48L-43-62L-52-38L-60-52Z" fill="#2b2230" ${O}/><path d="M-22-119L-28-132L-6-122L4-136L16-121L32-130L34-116" fill="#2b2230" ${O}/>`
-    + thin('M-52-84Q-40-106-14-112M-58-68Q-54-82-46-92M-8-108Q-20-92-22-78M10-110Q6-92 4-80M26-110Q30-92 26-78M42-102Q50-84 46-70', '#5d5169', 2.4, .9) + thin('M-36-98q8-7 18-9M18-108q14 2 22 10', '#8d86ad', 3.4, .65);
-  return `<path d="M12-110C-42-122-76-94-72-44C-71-20-72 8-80 40C-64 26-55 0-56-30C-54-64-28-78 6-94Z" fill="url(#gHair)" ${O}/><path d="M8-110C48-120 76-92 70-48C62-68 36-78 6-95Z" fill="url(#gHair)" ${O}/>`
-    + `<path d="M-46-108C-20-124 30-124 52-104C36-102 20-100 9-93C-6-101-26-106-46-108Z" fill="#2a2029"/>` + thin('M4-92Q-14-80-20-66M8-92Q24-82 30-70', '#2b7772', 3.4)
-    + thin('M-58-78Q-66-56-64-24M-50-84Q-60-64-59-38M-68-30Q-68-4-72 18M-36-94Q-46-88-52-80M34-94Q52-86 60-70M22-96Q42-90 52-78', '#235f5e', 2, .8) + thin('M-62-66Q-66-44-66-22M44-94Q58-86 64-72', '#a6decf', 3, .7);
+function hairFront(who, h) {
+  if (who === 'him') return `<path d="M-67-32C-84-118-34-124 0-122C42-124 82-116 67-32L60-52L52-38L45-62L34-48L25-70L12-52L2-72L-10-52L-22-70L-32-48L-43-62L-52-38L-60-52Z" fill="${h.fill}" ${O}/><path d="M-22-119L-28-132L-6-122L4-136L16-121L32-130L34-116" fill="${h.fill}" ${O}/>`
+    + thin('M-52-84Q-40-106-14-112M-58-68Q-54-82-46-92M-8-108Q-20-92-22-78M10-110Q6-92 4-80M26-110Q30-92 26-78M42-102Q50-84 46-70', h.fine, 2.4, .9) + thin('M-36-98q8-7 18-9M18-108q14 2 22 10', h.light, 3.4, .65);
+  return `<path d="M12-110C-42-122-76-94-72-44C-71-20-72 8-80 40C-64 26-55 0-56-30C-54-64-28-78 6-94Z" fill="${h.fill}" ${O}/><path d="M8-110C48-120 76-92 70-48C62-68 36-78 6-95Z" fill="${h.fill}" ${O}/>`
+    + `<path d="M-46-108C-20-124 30-124 52-104C36-102 20-100 9-93C-6-101-26-106-46-108Z" fill="${h.root}"/>` + thin('M4-92Q-14-80-20-66M8-92Q24-82 30-70', h.dark, 3.4)
+    + thin('M-58-78Q-66-56-64-24M-50-84Q-60-64-59-38M-68-30Q-68-4-72 18M-36-94Q-46-88-52-80M34-94Q52-86 60-70M22-96Q42-90 52-78', h.dark, 2, .8) + thin('M-62-66Q-66-44-66-22M44-94Q58-86 64-72', h.light, 3, .7);
 }
-function headArt(who, split) {
-  const skin = SKIN[who], her = who === 'her';
+/* split: true when the hair behind is drawn separately, as it is on the full figure */
+function headArt(who, split, look = Looks.base[who]) {
+  const skin = SKIN[who], h = Looks.hair(who, look);
   const ear = s => `<ellipse cx="${s * 60}" cy="-32" rx="10" ry="11.5" fill="${skin}" ${O3}/>${thin(`M${s * 62}-37q${s * -5} 4 ${s * -1} 9`, '#b27457', 2)}`;
-  const hoop = s => thin(`M${s * 61}-22a8.5 8.5 0 1 0 ${s * .4} 0`, '#efe4d2', 2.8);
-  const face = `${ear(-1)}${ear(1)}${her ? hoop(1) : thin('M-61-22a5 5 0 1 0 .4 0', '#efe4d2', 2.8)}<path d="M-60-46C-62-12-34 3 0 3C34 3 62-12 60-46C58-94-58-94-60-46Z" fill="${skin}" ${O}/>${faceArt(who)}${hairFront(who)}<g data-p="hat"></g>`;
-  return split ? face : hairBack(who) + face.replace('data-eyes="open"', 'data-eyes="happy"');
+  const top = look.hat ? HATS[look.hat].d() : '';
+  const face = `${ear(-1)}${ear(1)}${look.ears ? EARS[look.ears].d(-1) + EARS[look.ears].d(1) : ''}<path d="M-60-46C-62-12-34 3 0 3C34 3 62-12 60-46C58-94-58-94-60-46Z" fill="${skin}" ${O}/>${faceArt(who, look)}${hairFront(who, h)}${top && `<g class="o0 ownhat">${top}</g>`}<g data-p="hat"></g>`;
+  return split ? face : h.defs + hairBack(who, h) + face.replace('data-eyes="open"', 'data-eyes="happy"').replace(/class="o0 ownhat"/, '');
 }
 
-function armArt(who, side) {
-  const s = side === 'L' ? -1 : 1, her = who === 'her', w = wear(who);
-  return `<g transform="translate(${s * 23} -50)"><g data-p="${side}1">
-   <g transform="translate(0 31)"><g data-p="${side}2">
-    <ellipse cy="37" rx="7.4" ry="8.4" fill="${SKIN[who]}" ${O3}/>${her ? thin('M-4.5 42v5M0 43v6M4.5 42v5', '#4bb3a5', 3.4) : thin('M-3 40v4M2 41v4', '#a8684e', 1.8)}
-    ${fits(o => w.sleeve[o] !== 'long' ? `<path d="M-6-2C-7 8-7.500 18-6.500 29Q0 32 6.500 29C7.500 18 7 8 6-2Z" fill="${SKIN[who]}" ${O3}/>` : (her ? `<path d="M-7 20H7L6.500 34Q0 37-6.500 34Z" fill="#2f2531" ${O3}/>` : '') + `<path d="M-7.500-2C-9 8-10 18-9 26Q0 31 9 26C10 18 9 8 7.500-2Z" fill="${w.top[o]}" ${O3}/>`)}
-    <g data-p="${side}h" transform="translate(0 40)"></g></g></g>
-   ${fits(o => w.sleeve[o] === 'long' ? `<path d="M-8-3C-10 11-10 24-8.500 32Q0 37 8.500 32C10 24 10 11 8-3Q0-9-8-3Z" fill="${w.top[o]}" ${O3}/>`
-    : `<path d="M-7-3C-8 11-8 24-7 32Q0 36 7 32C8 24 8 11 7-3Q0-9-7-3Z" fill="${SKIN[who]}" ${O3}/>` + (w.sleeve[o] === 'short' ? `<path d="M-9-4C-12 6-13 13-12 20Q0 25 12 20C13 13 12 6 9-4Q0-10-9-4Z" fill="${w.top[o]}" ${O3}/>${thin('M-10 16Q0 20 10 16', '#5a5361', 1.8)}` : ''))}</g></g>`;
+/* An arm is one smooth shape. The dark edge of each half goes down first, then the shoulder and the elbow are
+   filled over with the same cloth or skin, so no line ever cuts across a joint, whichever way it bends.
+   L1o/L2o are the edges and always turn together with L1/L2. */
+const ARM = {
+  upper: 'M-8 0A8 8 0 0 1 8 0L7.600 31A7.600 7.600 0 0 1-7.600 31Z', elbow: 'M-7.900 18.500H7.900L7.600 31A7.600 7.600 0 0 1-7.600 31Z',
+  bare: 'M-7.600 0A7.600 7.600 0 0 1 7.600 0C7.600 11 6.700 19 6.500 27C9.600 31 10 45 0 45.500C-10 45-9.600 31-6.500 27C-6.700 19-7.600 11-7.600 0Z',
+  sleeve: 'M-7.600 0A7.600 7.600 0 0 1 7.600 0C7.800 10 9 18 9 27Q0 31-9 27C-9 18-7.800 10-7.600 0Z', hand: 'M-6.800 24H6.800C9.400 31 9.600 45 0 45.500C-9.600 45-9.400 31-6.800 24Z',
+  cap: 'M-9.500 0A9.500 9.500 0 0 1 9.500 0C11 6 12 10 12 15Q0 18-12 15C-12 10-11 6-9.500 0Z',
+};
+const edge = d => `<path d="${d}" fill="${INK}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`, flat = (d, c) => `<path d="${d}" fill="${c}"/>`;
+function armArt(who, side, look, chest) {
+  const s = side === 'L' ? -1 : 1, her = who === 'her', skin = SKIN[who], top = o => TOPS[Looks.fit(look, who, o).top], arm = o => top(o).arm || top(o).c, long = o => top(o).s === 'long', cloth = o => long(o) ? arm(o) : skin;
+  const nails = her ? thin('M-4.500 41v5M0 42v5.500M4.500 41v5', '#4bb3a5', 3.4) : thin('M-3 40v4M2 41v4', '#a8684e', 1.8);
+  return `<g transform="translate(${s * 23} -50)"><g data-p="${side}1o">${fits(o => edge(ARM.upper) + (top(o).s === 'short' ? edge(ARM.cap) : ''))}</g>
+   <clipPath id="sh${side}"><circle cx="${s * 23}" cy="-50" r="12.300"/></clipPath><g transform="translate(${s * -23} 50)">${fits(o => `<g clip-path="url(#sh${side})">${chest(o)}</g>`)}</g>
+   <g data-p="${side}1">${fits(o => flat(ARM.upper, cloth(o)) + (top(o).s === 'short' ? thin('M-12 15Q0 18 12 15', INK, 5) + flat(ARM.cap, arm(o)) : ''))}
+    <g transform="translate(0 31)"><g data-p="${side}2o">${fits(o => long(o) ? edge(ARM.hand) + edge(ARM.sleeve) : edge(ARM.bare))}</g><g transform="translate(0 -31)">${fits(o => flat(ARM.elbow, cloth(o)))}</g>
+     <g data-p="${side}2">${fits(o => long(o) ? flat(ARM.hand, skin) + nails + thin('M-9 27Q0 31 9 27', INK, 5) + flat(ARM.sleeve, arm(o)) + (top(o).cuff ? `<path d="M-8.600 20Q0 24 8.600 20L9 27Q0 31-9 27Z" fill="${top(o).cuff}"/>` : '') + (top(o).fluff ? [-8, -3, 3, 8].map(x => `<circle cx="${x}" cy="${26 - Math.abs(x) * .2}" r="5" fill="${top(o).fluff}" stroke="${INK}" stroke-width="1.500"/>`).join('') : '') : flat(ARM.bare, skin) + nails)}
+      <g data-p="${side}h" transform="translate(0 40)"></g></g></g></g></g>`;
 }
 
-function charArt(who) {
-  const her = who === 'her', w = wear(who), toe = her ? '#f3dfe8' : '#dfeeea';
-  const smart = x => `<path d="M${x - 21} 106C${x - 23} 91 ${x - 9} 86 ${x} 86C${x + 9} 86 ${x + 23} 91 ${x + 21} 106Q${x + 19} 113 ${x} 113Q${x - 19} 113 ${x - 21} 106Z" fill="#221d26" ${O3}/>${her ? thin(`M${x - 13} 94Q${x} 102 ${x + 13} 94`, '#6b6175', 2.6) : thin(`M${x - 12} 104Q${x} 96 ${x + 12} 104M${x - 7} 92h9`, '#6b6175', 2.2)}`;
-  const shoe = x => fits(o => o === 2 ? smart(x) : sneaker(x));
-  const sneaker = x => `<path d="M${x - 24} 104C${x - 26} 88 ${x - 10} 84 ${x} 84C${x + 10} 84 ${x + 26} 88 ${x + 24} 104Q${x + 22} 113 ${x} 113Q${x - 22} 113 ${x - 24} 104Z" fill="#33272f" ${O3}/><path d="M${x - 16} 104Q${x} 92 ${x + 16} 104Q${x + 14} 110 ${x} 110Q${x - 14} 110 ${x - 16} 104Z" fill="${toe}" ${O3}/>`;
-  const leg = s => `<g data-p="${s < 0 ? 'Ll' : 'Lr'}">${shoe(s * 29, s)}${fits(o => `<path d="M0-4H${s * 27}C${s * 37} 26 ${s * 52} 56 ${s * 55} 88Q${s * 52} 103 ${s * 30} 99Q${s * 12} 103 ${s * 6} 92C${s * 8} 60 ${s * 3} 24 0-4Z" fill="${w.leg[o]}" ${O}/>${thin(`M${s * 27} 12Q${s * 38} 44 ${s * 45} 76M${s * 12} 88q${s * 10}-7 ${s * 18} 0M${s * 34} 92q${s * 6}-7 ${s * 14}-5M${s * 16} 66q${s * 8} 5 ${s * 16}-2`, INK, 2, .55)}${thin(`M${s * 18} 20Q${s * 24} 44 ${s * 28} 62`, w.fold[o], 4, .8)}`)}</g>`;
-  const sitLeg = s => `${fits(o => `<path d="M${s * 1}-6H${s * 27}C${s * 66}-6 ${s * 78} 24 ${s * 66} 42Q${s * 42} 54 ${s * 16} 43C${s * 4} 30 ${s * 1} 12 ${s * 1}-6Z" fill="${w.leg[o]}" ${O}/>${thin(`M${s * 34} 4Q${s * 56} 8 ${s * 60} 26M${s * 12} 14q${s * 8} 8 ${s * 8} 18`, INK, 2, .5)}${thin(`M${s * 28} 12Q${s * 44} 14 ${s * 48} 28`, w.fold[o], 4, .8)}`)}<g transform="translate(${s * 42} 47)">${fits(o => o === 2 ? `<ellipse rx="21" ry="16" fill="#221d26" ${O3}/>${thin('M-11 3Q0-6 11 3', '#6b6175', 2.600)}` : `<ellipse rx="23" ry="17" fill="#33272f" ${O3}/><ellipse cy="2" rx="16" ry="11" fill="${toe}" ${O3}/>${thin('M-9-1h18M-10 5h20', '#8d7d8b', 2)}`)}</g>`;
-  /* the long gown hangs over the legs, standing or sitting */
-  const gown = her ? { stand: `<g class="o2"><path d="M-28 0H28C35 32 44 70 60 105Q41 114 20 108Q0 114-20 108Q-38 113-50 105C-43 70-35 32-28 0Z" fill="${w.top[2]}" ${O}/><path d="M-14 42Q-20 78-24 107L-6 110Q-6 74-14 42Z" fill="#423a4b" ${O3}/>${thin('M-24 10Q4 26 30 14M-20 22Q8 44 36 34M-14 34Q12 62 44 62M10 60Q22 84 26 106M34 72Q44 92 48 106', '#5b5266', 2.600)}</g>`,
-    sit: `<g class="o2"><path d="M-29-5C-62 0-80 20-73 43Q-38 54 0 47Q38 54 73 43C80 20 62 0 29-5Z" fill="${w.top[2]}" ${O}/>${thin('M-20 6Q-50 14-58 36M-6 10Q-18 26-18 44M20 6Q50 14 58 36M8 10Q20 26 20 44', '#5b5266', 2.600)}</g>` } : { stand: '', sit: '' };
-  const torso = 'M-24-57C-28-40-27-14-28 4H28C27-14 28-40 24-57C12-64-12-64-24-57Z';
-  const detail = her
-    ? ['<path d="M-15-62Q0-38 15-62Z" fill="' + SKIN.her + '" ' + O3 + '/>' + thin('M-9-60Q0-55 9-60', '#2f2531', 3), thin('M-12-62L0-46L12-62M0-46V2', '#f7eef9', 3) + '<circle cx="5" cy="-30" r="2.500" fill="#fff"/><circle cx="5" cy="-12" r="2.500" fill="#fff"/>',
-      `<path d="${torso}" fill="${SKIN.her}" ${O}/><path d="M-27-41Q-13-48 0-43Q13-48 27-41C28-20 27-8 28 4H-28C-27-8-28-20-27-41Z" fill="${w.top[2]}" ${O3}/>${thin('M-22-34Q0-24 24-30M-20-24Q2-12 26-20M-18-12Q4 0 26-8', '#5b5266', 2.400)}${thin('M-13-60Q0-46 13-60', '#241d29', 2)}<g transform="translate(0 -50) scale(.12)"><path d="${heartPath}" fill="#241d29" stroke="#8d8398" stroke-width="9"/></g>${thin('M20-59Q33-40 35-16', '#1f1a24', 4.500)}<path d="M22-14q2-8 8-5q6-6 11 0q8-1 7 7q6 6 0 11q0 9-8 8q-6 6-11 0q-9 1-8-7q-6-7 1-14z" fill="#1f1a24" ${O3}/>${thin('M29-9l3 5M38-10l2 5M31 4l3 5M41 2l2 4', '#6b6175', 2)}`]
-    : [`<path d="M-13-62Q0-48 13-62Z" fill="${SKIN.him}" ${O3}/>${thin('M-11-60Q0-41 11-60', '#e2b85c', 2.200)}${thin('M-3-41L0-49L3-41M-2-43.500H2', '#f0cd78', 1.900)}${thin('M-20-52Q-18-38-12-27', '#d5d2dc', 3.600)}${thin('M-20-52Q-18-38-12-27', '#77717f', 1.200)}<circle cx="-11.500" cy="-24.500" r="2.400" fill="#d5d2dc"/>
-      ${thin('M-14-19H-5M12-31H24M15-23H25M14-7H25M-16-3H-6M20-31V-23M18-15H25M21-15V-7M-11-19V-11H-17M-10-11V-3', '#efe9ee', 1.900)}<path d="M-4-1V-21C-4-34 13-34 13-21V-1L8-5L4.500 0L1-5Z" fill="#f4eef2"/>${thin('M0-23l4 4M4-23l-4 4M7-23l4 4M11-23l-4 4M2-13q3-3 6 0', '#2b2730', 1.700)}${thin('M-16-28q4-4 6 1t6-1M17-20q4 0 3 4t-4 1M-17-7q5-5 5 1', '#d8344c', 2.200)}`, thin('M-12-62L0-46L12-62M0-46V2', '#eafaf4', 3) + '<circle cx="5" cy="-30" r="2.500" fill="#fff"/><circle cx="5" cy="-12" r="2.500" fill="#fff"/>',
-      `<path d="M-13-63L0-14L13-63Z" fill="#1c1920" ${O3}/>${thin('M-9-62L0-53L9-62', '#5b5266', 2.200)}<path d="M-4-54H4L3-47L6-25L0-18L-6-25L-3-47Z" fill="#453d4e" ${O3}/><path d="M-24-58L-13-64L0-14L-13-31L-21-35L-17-41L-26-46Z" fill="#393440" ${O3}/><path d="M24-58L13-64L0-14L13-31L21-35L17-41L26-46Z" fill="#393440" ${O3}/>${thin('M0-13V4M14-18H23', '#5b5266', 2.200)}<circle cx="4.500" cy="-8" r="2.300" fill="#8d8398"/><circle cx="4.500" cy="0" r="2.300" fill="#8d8398"/>`];
-  return `<g class="chibi ${who}" id="${who}" data-o="0" role="button" tabindex="0" aria-label="${her ? 'You' : 'Boyfriend'}"><ellipse data-p="shadow" rx="66" ry="11" fill="#140a18" opacity=".35"/>
-  <g data-p="root"><g data-p="headB">${hairBack(who)}</g>
-   <g data-p="stand">${leg(-1)}${leg(1)}${gown.stand}</g><g data-p="sit" style="display:none">${sitLeg(-1)}${sitLeg(1)}${gown.sit}</g>
+function charArt(who, look = Looks.now[who]) {
+  const her = who === 'her', h = Looks.hair(who, look), W = [0, 1, 2].map(o => Looks.fit(look, who, o)), T = o => TOPS[W[o].top], B = o => BOTTOMS[W[o].bottom], S = o => SHOES[W[o].shoes], bareLeg = o => T(o).dress === 'short' || (!T(o).dress && (B(o).skirt || B(o).shorts));
+  const shoe = (k, x) => k.plain ? `<path d="M${x - 21} 106C${x - 23} 91 ${x - 9} 86 ${x} 86C${x + 9} 86 ${x + 23} 91 ${x + 21} 106Q${x + 19} 113 ${x} 113Q${x - 19} 113 ${x - 21} 106Z" fill="${k.c}" ${O3}/>${thin(`M${x - 12} 104Q${x} 96 ${x + 12} 104M${x - 7} 92h9`, '#6b6175', 2.2)}`
+    : k.boot ? `<path d="M${x - 17} 72H${x + 17}V94Q${x + 27} 97 ${x + 26} 106V114H${x - 26}V106Q${x - 27} 97 ${x - 17} 94Z" fill="${k.c}" ${O3}/><path d="M${x - 26} ${k.plat ? 98 : 106}H${x + 26}V115H${x - 26}Z" fill="${k.plat || '#4b4456'}" ${O3}/>${thin(`M${x - 9} 80h18M${x - 9} 88h18M${x - 9} 96h18`, '#8d8398', 2.4)}`
+    : k.bunny ? `<path d="M${x - 8} 90Q${x - 20} 64 ${x - 12} 66Q${x - 4} 70 ${x - 2} 90ZM${x + 8} 90Q${x + 20} 64 ${x + 12} 66Q${x + 4} 70 ${x + 2} 90Z" fill="${k.c}" ${O3}/><path d="M${x - 24} 104C${x - 26} 86 ${x - 10} 84 ${x} 84C${x + 10} 84 ${x + 26} 86 ${x + 24} 104Q${x + 20} 114 ${x} 114Q${x - 20} 114 ${x - 24} 104Z" fill="${k.c}" ${O3}/><circle cx="${x - 8}" cy="98" r="2.400" fill="${INK}"/><circle cx="${x + 8}" cy="98" r="2.400" fill="${INK}"/>${thin(`M${x - 3} 104q3 3 6 0`, '#d9508f', 2.6)}`
+    : `<path d="M${x - 24} 104C${x - 26} 88 ${x - 10} 84 ${x} 84C${x + 10} 84 ${x + 26} 88 ${x + 24} 104Q${x + 22} 113 ${x} 113Q${x - 22} 113 ${x - 24} 104Z" fill="${k.c}" ${O3}/><path d="M${x - 16} 104Q${x} 92 ${x + 16} 104Q${x + 14} 110 ${x} 110Q${x - 14} 110 ${x - 16} 104Z" fill="${k.t}" ${O3}/>${k.plat ? `<path d="M${x - 26} 101H${x + 26}V110Q${x + 26} 115 ${x + 20} 115H${x - 20}Q${x - 26} 115 ${x - 26} 110Z" fill="${k.plat}" ${O3}/>` : ''}`;
+  const sitShoe = k => k.plain ? `<ellipse rx="21" ry="16" fill="${k.c}" ${O3}/>${thin('M-11 3Q0-6 11 3', '#6b6175', 2.6)}` : k.boot ? `<ellipse rx="25" ry="20" fill="${k.c}" ${O3}/><ellipse cy="3" rx="19" ry="13" fill="#4b4456" ${O3}/>${thin('M-10 0h20M-11 7h22', '#8d8398', 2.4)}`
+    : k.bunny ? `<path d="M-8-12Q-20-38-12-36Q-4-32-2-12ZM8-12Q20-38 12-36Q4-32 2-12Z" fill="${k.c}" ${O3}/><ellipse rx="23" ry="17" fill="${k.c}" ${O3}/><circle cx="-8" cy="-2" r="2.400" fill="${INK}"/><circle cx="8" cy="-2" r="2.400" fill="${INK}"/>${thin('M-3 4q3 3 6 0', '#d9508f', 2.6)}`
+    : `<ellipse rx="23" ry="17" fill="${k.c}" ${O3}/><ellipse cy="2" rx="16" ry="11" fill="${k.t}" ${O3}/>${thin('M-9-1h18M-10 5h20', '#8d7d8b', 2)}`;
+  const flare = (s, b) => `<path d="M0-4H${s * 27}C${s * 37} 26 ${s * 52} 56 ${s * 55} 88Q${s * 52} 103 ${s * 30} 99Q${s * 12} 103 ${s * 6} 92C${s * 8} 60 ${s * 3} 24 0-4Z" fill="${b.c}" ${O}/>${thin(`M${s * 27} 12Q${s * 38} 44 ${s * 45} 76M${s * 12} 88q${s * 10}-7 ${s * 18} 0M${s * 34} 92q${s * 6}-7 ${s * 14}-5M${s * 16} 66q${s * 8} 5 ${s * 16}-2`, INK, 2, .55)}${thin(`M${s * 18} 20Q${s * 24} 44 ${s * 28} 62`, b.f, 4, .8)}${b.x ? b.x(s) : ''}`;
+  const slim = (s, c) => `<path d="M0-4H${s * 27}C${s * 34} 24 ${s * 41} 58 ${s * 42} 90Q${s * 30} 98 ${s * 16} 92C${s * 14} 60 ${s * 6} 26 0-4Z" fill="${c}" ${O}/>`;
+  const legs = (s, o) => bareLeg(o) ? slim(s, SKIN[who]) + (T(o).dress || !B(o).shorts ? '' : `<path d="M0-6H${s * 27}C${s * 35} 12 ${s * 41} 28 ${s * 44} 44Q${s * 27} 52 ${s * 9} 47C${s * 8} 30 ${s * 4} 12 0-6Z" fill="${B(o).c}" ${O}/>${thin(`M${s * 12} 42Q${s * 26} 47 ${s * 41} 39`, B(o).f, 2.6)}`)
+    : B(o).slim && !T(o).dress ? slim(s, B(o).c) + thin(`M${s * 20} 18Q${s * 27} 46 ${s * 30} 70`, B(o).f, 4, .8) + thin(`M${s * 18} 86Q${s * 30} 91 ${s * 40} 84`, B(o).f, 3) + (B(o).x ? B(o).x(s) : '') : flare(s, B(o));
+  const leg = s => `<g data-p="${s < 0 ? 'Ll' : 'Lr'}">${fits(o => (S(o).boot && (bareLeg(o) || (B(o).slim && !T(o).dress)) ? legs(s, o) + shoe(S(o), s * 29) : shoe(S(o), s * 29) + legs(s, o)))}</g>`;
+  const sitLeg = s => `${fits(o => { const c = bareLeg(o) ? SKIN[who] : B(o).c; return `<path d="M${s * 1}-6H${s * 27}C${s * 66}-6 ${s * 78} 24 ${s * 66} 42Q${s * 42} 54 ${s * 16} 43C${s * 4} 30 ${s * 1} 12 ${s * 1}-6Z" fill="${c}" ${O}/>${thin(`M${s * 34} 4Q${s * 56} 8 ${s * 60} 26M${s * 12} 14q${s * 8} 8 ${s * 8} 18`, INK, 2, bareLeg(o) ? .25 : .5)}${bareLeg(o) ? (B(o).shorts && !T(o).dress ? `<path d="M${s}-6H${s * 27}C${s * 50}-6 ${s * 62} 4 ${s * 66} 18Q${s * 40} 30 ${s * 8} 24Q${s * 2} 10 ${s}-6Z" fill="${B(o).c}" ${O}/>` : '') : thin(`M${s * 28} 12Q${s * 44} 14 ${s * 48} 28`, B(o).f, 4, .8)}`; })}<g transform="translate(${s * 42} 47)">${fits(o => sitShoe(S(o)))}</g>`;
+  /* skirts and dresses hang over the legs, standing or sitting */
+  const over = (o, sit) => {
+    const long = T(o).dress === 'long', c = T(o).dress ? T(o).c : B(o).skirt ? B(o).c : ''; if (!c) return ''; const deco = !T(o).dress && B(o).deco ? B(o).deco(sit) : T(o).dress && T(o).deco ? T(o).deco(sit) : '';
+    if (long) return sit ? `<path d="M-29-5C-62 0-80 20-73 43Q-38 54 0 47Q38 54 73 43C80 20 62 0 29-5Z" fill="${c}" ${O}/>${thin('M-20 6Q-50 14-58 36M-6 10Q-18 26-18 44M20 6Q50 14 58 36M8 10Q20 26 20 44', '#5b5266', 2.6)}`
+      : `<path d="M-28 0H28C35 32 44 70 60 105Q41 114 20 108Q0 114-20 108Q-38 113-50 105C-43 70-35 32-28 0Z" fill="${c}" ${O}/><path d="M-14 42Q-20 78-24 107L-6 110Q-6 74-14 42Z" fill="#423a4b" ${O3}/>${thin('M-24 10Q4 26 30 14M-20 22Q8 44 36 34M-14 34Q12 62 44 62M10 60Q22 84 26 106M34 72Q44 92 48 106', '#5b5266', 2.6)}`;
+    return sit ? `<path d="M-29-5C-56 0-72 14-68 32Q-34 44 0 37Q34 44 68 32C72 14 56 0 29-5Z" fill="${c}" ${O}/>${thin('M-18 4Q-40 10-46 28M-5 6Q-12 18-12 32M18 4Q40 10 46 28M5 6Q12 18 12 32', INK, 2, .35)}${deco}`
+      : `<path d="M-28-2H28C36 18 48 38 58 56Q42 66 21 60Q0 68-21 60Q-42 66-58 56C-48 38-36 18-28-2Z" fill="${c}" ${O}/>${thin('M-20 8Q-30 34-38 54M-7 8Q-10 34-12 56M20 8Q30 34 38 54M7 8Q10 34 12 56', INK, 2, .35)}${deco}`;
+  };
+  const body = (o, line = O) => { const k = T(o), skin = SKIN[who], cut = k.crop ? 'C27-34 27-24 27-15Q0-9-27-15C-27-24' : 'C28-20 27-8 28 4H-28C-27-8'; if (!k.bare && !k.crop) return `<path d="${TORSO}" fill="${k.c}" ${line}/>`;
+    return `<path d="${TORSO}" fill="${skin}" ${line}/><path d="M-8-72H8V-60L13-56H-13L-8-60Z" fill="${skin}"/>${k.crop ? thin('M0-6v4', '#a8684e', 2.4) : ''}<path d="${k.bare ? `M-27-41Q-13-48 0-43Q13-48 27-41${cut}${k.crop ? '-27-34' : '-28-20'}-27-41Z` : 'M-24-57C-27-44-27-28-27-15Q0-9 27-15C27-28 27-44 24-57C12-64-12-64-24-57Z'}" fill="${k.c}" ${line ? O3 : k.bare ? O3 : ''}/>`; };
+  const straps = look.back === 'backpack' ? thin('M-19-58Q-24-30-22-4M19-58Q24-30 22-4', INK, 10) + thin('M-19-58Q-24-30-22-4M19-58Q24-30 22-4', '#e8a23c', 6) : look.back === 'cape' ? thin('M-20-58Q0-48 20-58', '#ffd05c', 4) : look.back === 'guitar' ? thin('M22-58Q0-30-27 0', INK, 9) + thin('M22-58Q0-30-27 0', '#8e2f3c', 5) : look.back === 'minibag' ? thin('M20-60Q-4-34-28-6', INK, 6) + thin('M20-60Q-4-34-28-6', '#d9d2e4', 2.6) : '';
+  const chest = (o, line) => body(o, line) + T(o).d(who) + (o === 0 ? straps : '') + (W[o].neck && o !== 1 ? NECKS[W[o].neck].d() : '');
+  return `<g class="chibi ${who}" id="${who}" data-o="0" role="button" tabindex="0" aria-label="${her ? 'You' : 'Boyfriend'}">${h.defs}<ellipse data-p="shadow" rx="66" ry="11" fill="#140a18" opacity=".35"/>
+  <g data-p="root">${look.back ? `<g class="o0">${BACKS[look.back].d()}</g>` : ''}<g data-p="headB">${hairBack(who, h)}</g>
+   <g data-p="stand">${leg(-1)}${leg(1)}${fits(o => (T(o).dress || B(o).skirt ? '' : `<path d="M-22-4H22L21 8Q7 9 0 17Q-7 9-21 8Z" fill="${B(o).c}"/>`) + over(o, 0))}</g><g data-p="sit" style="display:none">${sitLeg(-1)}${sitLeg(1)}${fits(o => over(o, 1))}</g>
    <rect x="-8" y="-70" width="16" height="18" fill="${SKIN[who]}"/>
-   ${fits(o => `<path d="${torso}" fill="${w.top[o]}" ${O}/>${detail[o]}`)}
-   <g data-p="head">${headArt(who, true)}</g>
-   <g data-p="lap"></g>${armArt(who, 'L')}${armArt(who, 'R')}</g></g>`;
+   ${fits(o => chest(o, O))}
+   <g data-p="head">${headArt(who, true, look)}</g>
+   <g data-p="lap"></g>${armArt(who, 'L', look, o => chest(o, ''))}${armArt(who, 'R', look, o => chest(o, ''))}</g></g>`;
 }

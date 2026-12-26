@@ -5,8 +5,8 @@ if (HOSTED) {
   const box = $('install'), go = $('installGo'), how = $('installHow'); let offer = null;
 
   /* either of the two may be holding the phone, so the labels describe the characters instead */
-  $('herName').parentElement.firstChild.data = 'Name for the one with teal hair';
-  $('himName').parentElement.firstChild.data = 'Name for the one with black hair';
+  $('herName').parentElement.firstChild.data = 'Her name';
+  $('himName').parentElement.firstChild.data = 'His name';
 
   const show = () => {
     box.hidden = alone; go.hidden = !offer;

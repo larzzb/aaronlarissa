@@ -8,7 +8,7 @@ const Studio = {
 
   build() {
     const chips = (id, list, key) => { $(id).innerHTML = list.map(([v, t]) => `<button type="button" data-v="${v}">${t}</button>`).join(''); $(id).onclick = e => { const b = e.target.closest('[data-v]'); if (b) this.set({ [key]: b.dataset.v }); }; };
-    chips('stuFit', [[0, 'Everyday'], [1, 'Pyjamas'], [2, 'Dressed up']], 'fit'); chips('stuBack', Object.entries(this.BACKS).map(([k, v]) => [k, v[0]]), 'back');
+    chips('stuFit', [[0, 'What we’re wearing'], [1, 'Pyjamas'], [2, 'Dressed up']], 'fit'); chips('stuBack', Object.entries(this.BACKS).map(([k, v]) => [k, v[0]]), 'back');
     $('stuInk').innerHTML = this.INKS.map((c, i) => `<button type="button" data-v="${c}" style="--c:${c}" aria-label="Word colour ${i + 1}"></button>`).join(''); $('stuInk').onclick = e => { const b = e.target.closest('[data-v]'); if (b) this.set({ ink: b.dataset.v }); };
     $('stuWho').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; const who = b.dataset.v, two = who === 'both'; this.set({ who, ...(!two && MOVES[this.o.move].both ? { move: 'love' } : {}) }); };
     $('stuMove').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; const v = b.dataset.v, m = MOVES[v]; this.set({ move: v, text: null, fit: null, ...(m.both ? { who: 'both' } : {}) }); };
